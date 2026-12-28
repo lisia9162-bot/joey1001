@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JOEY // 1001 — 林曉嫻 白曦月 | Synthwave Cyberpunk 2.5D Portal + NEON-01</title>
+
+  <!-- Google Fonts: Orbitron, Space Grotesk, Noto Sans TC, Share Tech Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#0c1028',
+            indigoDeep: '#1a1040',
+            neonPink: '#ff52d9',
+            neonMagenta: '#d946ef',
+            neonCyan: '#38f2ff',
+            neonViolet: '#8b5cf6',
+            silverSoft: '#f1f5f9',
+            cyberPink: '#ff2a85',
+            cyberCyan: '#00f3ff',
+            cyberPurple: '#9d4edd',
+            cyberDark: '#070410'
+          },
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            space: ['Space Grotesk', 'Noto Sans TC', 'sans-serif'],
+            noto: ['Noto Sans TC', 'sans-serif'],
+            mono: ['"Share Tech Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js & GSAP + ScrollTrigger (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root {
+      --bg-midnight: #0c1028;
+      --neon-pink: #ff52d9;
+      --neon-cyan: #38f2ff;
+      --neon-violet: #9d4edd;
+      --glass-bg: rgba(18, 16, 48, 0.56);
+      --glass-border: rgba(255, 82, 217, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-midnight);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(
+        180deg,
+        #07102c 0%,
+        #131c4e 28%,
+        #321d6b 58%,
+        #7a2b9e 78%,
+        #f263c8 92%,
+        #1b1442 100%
+      );
+      background-attachment: fixed;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      body { cursor: auto; }
+      #custom-cursor { display: none !important; }
+    }
+
+    /* Full-screen Fixed WebGL Canvas */
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Full-screen Transparent 3D Corner Pet Canvas (NEON-01) */
+    #pet-3d-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 38;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Full-screen Particle Canvas for NEON-01 */
+    #pet-particle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    /* Dreamy Synthwave Grid & Soft Scanline Overlay */
+    .cyber-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 62%, rgba(255, 110, 215, 0.24) 0%, transparent 48%),
+        linear-gradient(rgba(56, 242, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 82, 217, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 64px 64px, 64px 64px;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(8, 6, 24, 0.14) 0px,
+        rgba(8, 6, 24, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.35;
+    }
+
+    /* Custom Glowing Heart Cursor */
+    #custom-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease-out;
+      filter: drop-shadow(0 0 8px rgba(255, 82, 217, 0.95)) drop-shadow(0 0 16px rgba(56, 242, 255, 0.75));
+    }
+
+    #custom-cursor.cursor-hover {
+      transform: translate(-50%, -50%) scale(1.48);
+      filter: drop-shadow(0 0 12px rgba(56, 242, 255, 0.95)) drop-shadow(0 0 22px rgba(255, 82, 217, 0.9));
+    }
+
+    .heart-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      animation: floatFade 0.9s ease-out forwards;
+    }
+
+    @keyframes floatFade {
+      0% { opacity: 0.92; transform: translate(-50%, -50%) scale(0.85) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -120%) scale(0.18) rotate(24deg); }
+    }
+
+    /* Neon Frosted Glass Cards */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 10px 36px rgba(10, 6, 36, 0.52),
+        0 0 22px rgba(255, 82, 217, 0.12),
+        inset 0 0 24px rgba(56, 242, 255, 0.06);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease-out;
+      transform-style: preserve-3d;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(56, 242, 255, 0.85);
+      box-shadow:
+        0 14px 44px rgba(56, 242, 255, 0.22),
+        0 0 24px rgba(255, 82, 217, 0.3),
+        inset 0 0 30px rgba(255, 82, 217, 0.1);
+    }
+
+    .glow-text-cyan {
+      text-shadow: 0 0 18px rgba(56, 242, 255, 0.65), 0 0 36px rgba(56, 242, 255, 0.28);
+    }
+
+    .glow-text-pink {
+      text-shadow: 0 0 18px rgba(255, 82, 217, 0.72), 0 0 36px rgba(255, 82, 217, 0.32);
+    }
+
+    /* Act Section Layout */
+    .act-section {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6rem 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .act-section { padding: 6rem 3rem; }
+    }
+
+    @keyframes pulseLine {
+      0%, 100% { transform: scaleY(0.3); opacity: 0.35; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .scroll-line {
+      transform-origin: top;
+      animation: pulseLine 2s ease-in-out infinite;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 10000;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .nav-dot.active {
+      color: #38f2ff;
+      text-shadow: 0 0 10px rgba(56, 242, 255, 0.85);
+      border-color: rgba(255, 82, 217, 0.85);
+      background: linear-gradient(135deg, rgba(255, 82, 217, 0.28), rgba(56, 242, 255, 0.22));
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0e24; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #38f2ff, #ff52d9, #8b5cf6);
+      border-radius: 9999px;
+    }
+
+    /* ================= MINI CHIBI CYBER CAT EASTER EGGS ================= */
+    @keyframes miniBreath {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-2px) scale(1.03); }
+    }
+    .mini-cat-btn {
+      animation: miniBreath 3.6s ease-in-out infinite;
+      transition: transform 0.2s ease, filter 0.25s ease, border-color 0.25s ease;
+    }
+    .mini-cat-btn:hover {
+      transform: translateY(-2px) scale(1.08);
+      filter: drop-shadow(0 0 10px rgba(56, 242, 255, 0.65));
+    }
+    .mini-cat-btn.is-pinged {
+      transform: scale(1.16) rotate(-5deg);
+      filter: drop-shadow(0 0 14px rgba(255, 82, 217, 0.9));
+    }
+    .mini-cat-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.16s ease;
+    }
+    .mini-cat-btn:hover .mini-cat-eye,
+    .mini-cat-btn.is-pinged .mini-cat-eye {
+      transform: scaleY(0.18);
+    }
+    @keyframes miniScanSweep {
+      0% { opacity: 0; transform: translateX(-100%); }
+      45% { opacity: 0.9; }
+      100% { opacity: 0; transform: translateX(140%); }
+    }
+    .mini-scan-bar.active {
+      animation: miniScanSweep 0.75s ease-out forwards;
+    }
+
+    /* ================= NEON-01 CYBER PET STYLES ================= */
+    .pet-glow-box-cyan { box-shadow: 0 0 15px rgba(0, 243, 255, 0.25), inset 0 0 10px rgba(0, 243, 255, 0.15); }
+    .pet-glow-box-pink { box-shadow: 0 0 15px rgba(255, 42, 133, 0.3), inset 0 0 10px rgba(255, 42, 133, 0.15); }
+
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+    .pet-float { animation: floatIdle 3.5s ease-in-out infinite; }
+
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; filter: drop-shadow(0 0 8px #00f3ff); }
+      50% { transform: scale(1.06); opacity: 1; filter: drop-shadow(0 0 16px #ff2a85); }
+    }
+    .halo-anim { transform-origin: center; animation: haloPulse 3s ease-in-out infinite; }
+
+    @keyframes petJump {
+      0% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(-30px) scale(1.08, 0.95); }
+      50% { transform: translateY(-38px) scale(0.96, 1.06); }
+      75% { transform: translateY(-10px) scale(1.05, 0.96); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .anim-jump { animation: petJump 0.65s cubic-bezier(0.28, 0.84, 0.42, 1); }
+
+    @keyframes petEat {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      20% { transform: scale(1.05, 0.95) rotate(-3deg); }
+      40% { transform: scale(0.97, 1.05) rotate(3deg); }
+      60% { transform: scale(1.05, 0.95) rotate(-2deg); }
+      80% { transform: scale(0.98, 1.03) rotate(2deg); }
+    }
+    .anim-eat { animation: petEat 0.6s ease-in-out; }
+
+    @keyframes scanBeam {
+      0% { opacity: 0; transform: scaleY(0.1) skewX(-10deg); }
+      20% { opacity: 0.9; transform: scaleY(1) skewX(0deg); }
+      50% { opacity: 0.7; transform: scaleY(1) skewX(12deg); }
+      80% { opacity: 0.9; transform: scaleY(1) skewX(-12deg); }
+      100% { opacity: 0; transform: scaleY(0.1) skewX(0deg); }
+    }
+    .scan-beam-active { transform-origin: top center; animation: scanBeam 1.6s ease-in-out forwards; }
+
+    .pet-sleep-mode .pet-container {
+      filter: brightness(0.48) saturate(0.6);
+      transition: filter 0.8s ease;
+    }
+
+    @keyframes floatZzz {
+      0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translate(25px, -55px) scale(1.3); opacity: 0; }
+    }
+    .zzz-item { animation: floatZzz 2.8s infinite linear; }
+
+    .bubble-pop { transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+    .cyber-btn {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    }
+    .cyber-btn:hover { transform: translateY(-2px); }
+    .cyber-btn:active { transform: translateY(1px) scale(0.97); }
+
+    .progress-bar-fill {
+      background-size: 20px 20px;
+      background-image: linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.15) 25%,
+        transparent 25%,
+        transparent 50%,
+        rgba(255, 255, 255, 0.15) 50%,
+        rgba(255, 255, 255, 0.15) 75%,
+        transparent 75%,
+        transparent
+      );
+      animation: stripeMove 1.5s linear infinite;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes stripeMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 20px 0; }
+    }
+  </style>
+</head>
+<body class="selection:bg-neonPink/30 selection:text-neonCyan">
+
+  <!-- Custom Heart Cursor -->
+  <div id="custom-cursor" aria-hidden="true">
+    <svg viewBox="0 0 24 24" class="w-full h-full fill-neonPink">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </svg>
+  </div>
+
+  <!-- Fixed Three.js Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Fixed Transparent 3D Corner Pet Canvas (NEON-01) -->
+  <canvas id="pet-3d-canvas" aria-hidden="true"></canvas>
+
+  <!-- NEON-01 Full-screen Particle Canvas -->
+  <canvas id="pet-particle-canvas"></canvas>
+
+  <!-- Ambient Overlays -->
+  <div class="cyber-overlay"></div>
+  <div class="scanlines"></div>
+
+  <!-- Minimal Fixed Top HUD Navigation -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 py-4 flex items-center justify-between pointer-events-none">
+    <a href="#act-1" class="pointer-events-auto group flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-midnight/65 backdrop-blur-md border border-neonPink/45 hover:border-neonCyan transition">
+      <span class="w-2 h-2 rounded-full bg-neonPink animate-pulse shadow-[0_0_10px_#ff52d9]"></span>
+      <span class="font-orbitron font-bold text-xs sm:text-sm tracking-[0.2em] text-white group-hover:text-neonCyan transition">JOEY // 1001</span>
+    </a>
+
+    <!-- Quick-Jump Act Indicators (I - V) -->
+    <nav aria-label="Acts navigation" class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 p-1 rounded-full bg-midnight/65 backdrop-blur-md border border-neonCyan/25">
+      <a href="#act-1" data-act="1" class="nav-dot active font-orbitron text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 rounded-full border border-transparent text-slate-300 hover:text-neonCyan transition">I</a>
+      <a href="#act-2" data-act="2" class="nav-dot font-orbitron text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 rounded-full border border-transparent text-slate-300 hover:text-neonCyan transition">II</a>
+      <a href="#act-3" data-act="3" class="nav-dot font-orbitron text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 rounded-full border border-transparent text-slate-300 hover:text-neonCyan transition">III</a>
+      <a href="#act-4" data-act="4" class="nav-dot font-orbitron text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 rounded-full border border-transparent text-slate-300 hover:text-neonCyan transition">IV</a>
+      <a href="#act-5" data-act="5" class="nav-dot font-orbitron text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 rounded-full border border-transparent text-slate-300 hover:text-neonCyan transition">V</a>
+    </nav>
+  </header>
+
+  <!-- Floating Mini Jump Button to NEON-01 Cyber Pet -->
+  <a href="#act-4" id="mini-pet-badge" class="fixed bottom-5 right-5 z-40 group flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-midnight/80 backdrop-blur-md border border-cyberCyan/60 hover:border-cyberPink shadow-[0_0_20px_rgba(0,243,255,0.28)] transition">
+    <span class="w-2.5 h-2.5 rounded-full bg-cyberCyan shadow-[0_0_10px_#00f3ff] animate-pulse" id="mini-pet-dot"></span>
+    <span class="font-orbitron text-[10px] sm:text-xs tracking-[0.15em] text-white group-hover:text-cyberCyan transition">NEON-01</span>
+    <span id="mini-pet-energy" class="font-mono text-[10px] text-cyberCyan bg-cyberCyan/15 px-1.5 py-0.5 rounded">85%</span>
+  </a>
+
+  <!-- Fixed Right-Edge Vertical Scroll Progress HUD -->
+  <aside class="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-40 hidden sm:flex flex-col items-center gap-3 pointer-events-none">
+    <span id="hud-act-number" class="font-orbitron text-[11px] tracking-[0.2em] text-neonCyan glow-text-cyan">01 / 05</span>
+    <div class="w-[2px] h-32 bg-white/15 rounded-full overflow-hidden relative">
+      <div id="hud-progress-fill" class="w-full h-0 bg-gradient-to-b from-neonCyan via-neonPink to-neonViolet shadow-[0_0_12px_#ff52d9]"></div>
+    </div>
+    <span class="font-orbitron text-[9px] tracking-[0.25em] text-pink-200/70 [writing-mode:vertical-rl]">SCROLL</span>
+  </aside>
+
+  <!-- Main Scrollable 5-Act Content -->
+  <main id="scroll-container" class="relative z-10 w-full">
+
+    <!-- ==================== ACT I: INITIALIZE / IDENTITY ==================== -->
+    <section id="act-1" class="act-section flex-col justify-between min-h-screen pt-24 pb-12">
+      <div class="w-full max-w-6xl mx-auto flex flex-col items-center text-center my-auto parallax-layer" data-depth="0.06">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-midnight/65 border border-neonPink/50 text-neonCyan text-[11px] sm:text-xs font-orbitron tracking-[0.18em] mb-6 backdrop-blur-md">
+          <span class="w-1.5 h-1.5 rounded-full bg-neonPink animate-ping"></span>
+          TAICHUNG, TW // 24.16°N 120.64°E
+        </div>
+
+        <p class="font-orbitron text-xs sm:text-sm tracking-[0.35em] text-neonPink uppercase mb-3 glow-text-pink">
+          ACT I — 啟動・核心 // INITIALIZE
+        </p>
+
+        <h1 class="font-orbitron font-black text-5xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-white leading-none mb-4">
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonCyan via-white to-neonPink glow-text-pink">JOEY</span>
+        </h1>
+
+        <h2 class="font-noto font-light text-xl sm:text-2xl md:text-3xl tracking-[0.22em] text-silverSoft mb-6">
+          林曉嫻 <span class="text-neonPink mx-2">/</span> <span class="text-neonCyan glow-text-cyan">白曦月</span>
+        </h2>
+
+        <p class="max-w-2xl text-sm sm:text-base md:text-lg text-slate-200 font-light tracking-wide leading-relaxed px-4 mb-10">
+          Hospitality Management <span class="text-neonCyan mx-1">×</span> Retail Operations <span class="text-neonPink mx-1">×</span> Digital Creator
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <a href="#act-4" class="interactive-btn px-6 py-3 rounded-full bg-gradient-to-r from-neonPink/35 to-neonCyan/30 border border-neonPink/70 text-white font-orbitron text-xs tracking-[0.2em] hover:border-neonCyan hover:shadow-[0_0_28px_rgba(255,82,217,0.5)] transition backdrop-blur-md">
+            MEET NEON-01
+          </a>
+          <a href="#act-5" class="interactive-btn px-6 py-3 rounded-full bg-midnight/60 border border-neonCyan/40 text-slate-100 font-orbitron text-xs tracking-[0.2em] hover:border-neonPink hover:text-neonCyan transition backdrop-blur-md">
+            CONNECT
+          </a>
+        </div>
+      </div>
+
+      <!-- Scroll Prompt -->
+      <div class="flex flex-col items-center gap-2 mt-8 pointer-events-none">
+        <span class="font-orbitron text-[10px] tracking-[0.3em] text-neonCyan/90">SCROLL TO DIVE</span>
+        <div class="w-[1px] h-10 bg-gradient-to-b from-neonPink via-neonCyan to-transparent scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT II: TRAJECTORY / ACADEMICS ==================== -->
+    <section id="act-2" class="act-section">
+      <div class="w-full max-w-6xl mx-auto">
+        <div class="mb-10 sm:mb-14 max-w-3xl parallax-layer" data-depth="0.04">
+          <p class="font-orbitron text-xs tracking-[0.3em] text-neonCyan mb-2 glow-text-cyan">ACT II — 軌跡・學識 // TRAJECTORY</p>
+          <h2 class="font-orbitron font-bold text-3xl sm:text-5xl text-white mb-4">
+            ACADEMIC <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonCyan to-neonPink">NODE</span>
+          </h2>
+          <div class="glass-card rounded-2xl p-6 sm:p-7 tilt-card relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+              <h3 class="text-xl sm:text-2xl font-bold text-white tracking-wide">JOEY // 1001 數位實驗場</h3>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex w-fit px-3 py-1 rounded-full text-[11px] font-orbitron tracking-wider bg-neonPink/20 border border-neonPink/50 text-pink-200">
+                  v2.0.77 // ARCHIVE
+                </span>
+                <!-- Mini Chibi Cat Easter Egg #1: Blinking Peek Cat -->
+                <button
+                  id="mini-cat-act2"
+                  type="button"
+                  title="彩蛋：點一下探頭貓"
+                  aria-label="探頭迷你 Q 版貓彩蛋"
+                  class="mini-cat-btn interactive-btn w-9 h-9 rounded-full bg-black/45 border border-neonCyan/50 hover:border-neonPink flex items-center justify-center cursor-pointer shrink-0"
+                >
+                  <svg viewBox="0 0 36 36" class="w-7 h-7" aria-hidden="true">
+                    <path d="M8 15 L6 6 L15 11 Z" fill="#1d1438" stroke="#38f2ff" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M28 15 L30 6 L21 11 Z" fill="#1d1438" stroke="#ff52d9" stroke-width="1.6" stroke-linejoin="round"/>
+                    <rect x="6" y="10" width="24" height="19" rx="9" fill="#18102e" stroke="#9d4edd" stroke-width="1.8"/>
+                    <rect class="mini-cat-eye" x="11.5" y="17" width="4" height="5.5" rx="2" fill="#38f2ff"/>
+                    <rect class="mini-cat-eye" x="20.5" y="17" width="4" height="5.5" rx="2" fill="#ff52d9"/>
+                    <path d="M16.5 24.5 Q18 26 19.5 24.5" fill="none" stroke="#f8fafc" stroke-width="1.3" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <p class="text-slate-200 text-sm sm:text-base mb-1">以 Synthwave 視角整理視覺、互動與桌寵模組的索引，不收錄現實履歷或個資。</p>
+            <p class="text-neonCyan font-medium text-sm sm:text-base">CLIENT-SIDE ONLY · NO BACKEND</p>
+          </div>
+        </div>
+
+        <div class="mb-4 flex items-center gap-3">
+          <span class="w-8 h-[1px] bg-neonPink/80"></span>
+          <span class="font-orbitron text-[11px] tracking-[0.25em] text-pink-100">NODES // LORE &amp; MODULES</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 parallax-layer" data-depth="0.07">
+          <article class="glass-card rounded-2xl p-6 tilt-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-orbitron text-[10px] tracking-[0.2em] text-neonCyan">NODE 01</span>
+                <span class="w-2 h-2 rounded-full bg-neonCyan shadow-[0_0_10px_#38f2ff]"></span>
+              </div>
+              <h4 class="text-lg font-bold text-white mb-2">COLOR &amp; FOG</h4>
+              <p class="text-xs text-pink-200/70 font-orbitron mb-3">SHADER PALETTE</p>
+              <p class="text-sm text-slate-200 leading-relaxed">深海靛藍、霓虹粉、電光青與霧氣衰減參數，營造暮色城市層次。</p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-white/15 flex flex-wrap gap-1.5 text-[10px] font-orbitron">
+              <span class="px-2 py-0.5 rounded bg-neonCyan/15 text-neonCyan">FOGEXP2</span>
+              <span class="px-2 py-0.5 rounded bg-neonPink/20 text-pink-200">SYNTHWAVE</span>
+            </div>
+          </article>
+
+          <article class="glass-card rounded-2xl p-6 tilt-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-orbitron text-[10px] tracking-[0.2em] text-neonPink">NODE 02</span>
+                <span class="w-2 h-2 rounded-full bg-neonPink shadow-[0_0_10px_#ff52d9]"></span>
+              </div>
+              <h4 class="text-lg font-bold text-white mb-2">MOTION &amp; SCROLL</h4>
+              <p class="text-xs text-cyan-200/70 font-orbitron mb-3">CAMERA PATH</p>
+              <p class="text-sm text-slate-200 leading-relaxed">GSAP ScrollTrigger 鏡頭路徑與視差深度分層，隨捲動切換五幕視角。</p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-white/15 flex flex-wrap gap-1.5 text-[10px] font-orbitron">
+              <span class="px-2 py-0.5 rounded bg-neonCyan/15 text-neonCyan">GSAP</span>
+              <span class="px-2 py-0.5 rounded bg-neonPink/20 text-pink-200">PARALLAX</span>
+            </div>
+          </article>
+
+          <article class="glass-card rounded-2xl p-6 tilt-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-orbitron text-[10px] tracking-[0.2em] text-neonCyan">NODE 03</span>
+                <span class="w-2 h-2 rounded-full bg-neonCyan shadow-[0_0_10px_#38f2ff]"></span>
+              </div>
+              <h4 class="text-lg font-bold text-white mb-2">CURSOR &amp; FX</h4>
+              <p class="text-xs text-pink-200/70 font-orbitron mb-3">SURFACE LAYER</p>
+              <p class="text-sm text-slate-200 leading-relaxed">自訂愛心游標、尾跡粒子與玻璃擬態卡片，搭配微掃描線濾鏡。</p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-white/15 flex flex-wrap gap-1.5 text-[10px] font-orbitron">
+              <span class="px-2 py-0.5 rounded bg-neonCyan/15 text-neonCyan">GLASS UI</span>
+              <span class="px-2 py-0.5 rounded bg-neonPink/20 text-pink-200">PARTICLES</span>
+            </div>
+          </article>
+
+          <article class="glass-card rounded-2xl p-6 tilt-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-orbitron text-[10px] tracking-[0.2em] text-neonPink">NODE 04</span>
+                <span class="w-2 h-2 rounded-full bg-neonPink shadow-[0_0_10px_#ff52d9]"></span>
+              </div>
+              <h4 class="text-lg font-bold text-white mb-2">COMPANION CORE</h4>
+              <p class="text-xs text-cyan-200/70 font-orbitron mb-3">NEON-01 ENGINE</p>
+              <p class="text-sm text-slate-200 leading-relaxed">表情狀態機、游標追蹤與角落 3D 巡邏邏輯，雙層同步運作。</p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-white/15 flex flex-wrap gap-1.5 text-[10px] font-orbitron">
+              <span class="px-2 py-0.5 rounded bg-neonCyan/15 text-neonCyan">3D ROAM</span>
+              <span class="px-2 py-0.5 rounded bg-neonPink/20 text-pink-200">STATE FSM</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT III: EXPERIENCE / OPERATIONS ==================== -->
+    <section id="act-3" class="act-section">
+      <div class="w-full max-w-6xl mx-auto">
+        <div class="mb-10 sm:mb-12 parallax-layer" data-depth="0.04">
+          <p class="font-orbitron text-xs tracking-[0.3em] text-neonPink glow-text-pink mb-2">ACT III — 實踐・維度 // OPERATIONS</p>
+          <h2 class="font-orbitron font-bold text-3xl sm:text-5xl text-white">
+            FIELD <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonPink to-neonCyan">MATRIX</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch parallax-layer" data-depth="0.06">
+          <div class="lg:col-span-7 glass-card rounded-3xl p-7 sm:p-9 tilt-card flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <span class="font-orbitron text-[11px] tracking-[0.2em] px-3 py-1 rounded-full bg-neonCyan/15 border border-neonCyan/50 text-neonCyan">SANDBOX // TELEMETRY</span>
+                <span class="text-xs font-orbitron text-pink-200/80">LOCAL RUNTIME</span>
+              </div>
+              <h3 class="text-2xl sm:text-3xl font-bold text-white mb-4">互動與效能面板</h3>
+              <ul class="space-y-3 text-slate-200 text-sm sm:text-base leading-relaxed">
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-neonPink shrink-0 shadow-[0_0_8px_#ff52d9]"></span>
+                  <span>頂部 I–V 指示列與右側進度條即時追蹤五幕捲動位置。</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-neonCyan shrink-0 shadow-[0_0_8px_#38f2ff]"></span>
+                  <span>雙 WebGL 場景並行：背景 Synthwave 城市與角落透明 3D 巡邏貓。</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-neonPink shrink-0 shadow-[0_0_8px_#ff52d9]"></span>
+                  <span>單檔 HTML 離線可開，不依賴外部伺服器儲存狀態。</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/15 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p class="font-orbitron text-[11px] tracking-[0.2em] text-pink-200/80 mb-1">MILESTONE</p>
+                <div class="flex items-baseline gap-1.5">
+                  <span id="hours-counter" class="font-orbitron font-black text-4xl sm:text-5xl text-neonCyan glow-text-cyan">05</span>
+                  <span class="font-orbitron text-2xl text-neonPink">+</span>
+                  <span class="text-sm text-slate-300 ml-1">ACTS / MODULES</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="font-orbitron text-[10px] tracking-[0.2em] text-emerald-300">● SANDBOX READY</p>
+                <p class="text-xs text-slate-300 mt-0.5">4 PET COMMANDS ACTIVE</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 glass-card rounded-3xl p-7 sm:p-9 tilt-card flex flex-col justify-between relative overflow-hidden">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <span class="font-orbitron text-[11px] tracking-[0.2em] px-3 py-1 rounded-full bg-neonPink/20 border border-neonPink/50 text-pink-200">COMPANION LOG</span>
+                <span class="text-xs font-orbitron text-cyan-200/80">NEON-01</span>
+              </div>
+              <h3 class="text-2xl sm:text-3xl font-bold text-white mb-4">桌寵指令與彩蛋</h3>
+              <p class="text-slate-200 text-sm sm:text-base leading-relaxed mb-6">點擊模型或控制面板即可觸發跳躍愛心、數據餵食、掃描光束與低功耗休眠。</p>
+              <div class="space-y-3">
+                <div class="p-3.5 rounded-xl bg-white/5 border border-neonCyan/25">
+                  <p class="font-orbitron text-[11px] text-neonCyan tracking-wider mb-1">PALETTE // HEX</p>
+                  <p class="text-xs sm:text-sm text-slate-200">#38F2FF Cyan · #FF52D9 Pink · #9D4EDD Violet</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white/5 border border-neonPink/25">
+                  <p class="font-orbitron text-[11px] text-neonPink tracking-wider mb-1">BUILD // NOTE</p>
+                  <p class="text-xs sm:text-sm text-slate-200">Standalone HTML · Zero Telemetry · Static Safe</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mini Chibi Cat Easter Egg #2: Curled Scan Cat -->
+            <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3 relative overflow-hidden">
+              <div id="mini-cat-scan-bar" class="mini-scan-bar pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-neonCyan/30 to-transparent opacity-0"></div>
+              <span class="font-mono text-[11px] text-slate-300/80">EASTER // PING SCAN</span>
+              <button
+                id="mini-cat-act3"
+                type="button"
+                title="彩蛋：點一下掃描貓"
+                aria-label="掃描迷你 Q 版貓彩蛋"
+                class="mini-cat-btn interactive-btn px-2.5 py-1 rounded-full bg-black/45 border border-neonPink/50 hover:border-neonCyan flex items-center gap-2 cursor-pointer"
+              >
+                <svg viewBox="0 0 36 28" class="w-7 h-5" aria-hidden="true">
+                  <path d="M8 10 L7 3 L14 7 Z" fill="#18102e" stroke="#ff52d9" stroke-width="1.4"/>
+                  <path d="M24 10 L25 3 L18 7 Z" fill="#18102e" stroke="#38f2ff" stroke-width="1.4"/>
+                  <rect x="6" y="7" width="24" height="17" rx="8" fill="#18102e" stroke="#38f2ff" stroke-width="1.5"/>
+                  <line class="mini-cat-eye" x1="11" y1="15" x2="15" y2="15" stroke="#38f2ff" stroke-width="2" stroke-linecap="round"/>
+                  <line class="mini-cat-eye" x1="21" y1="15" x2="25" y2="15" stroke="#ff52d9" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span class="font-orbitron text-[10px] text-neonCyan">SCAN</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT IV: LAB / NEON-01 CYBER PET ==================== -->
+    <section id="act-4" class="act-section">
+      <div class="w-full max-w-6xl mx-auto">
+        <div class="mb-8 sm:mb-10 text-center max-w-2xl mx-auto parallax-layer" data-depth="0.03">
+          <p class="font-orbitron text-xs tracking-[0.3em] text-neonCyan mb-2 glow-text-cyan">ACT IV — 實驗・美學 // LAB</p>
+          <h2 class="font-orbitron font-bold text-3xl sm:text-5xl text-white mb-2">
+            NEON-01 <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonCyan to-neonPink">CYBER PET</span>
+          </h2>
+          <p class="text-slate-200 text-sm sm:text-base font-mono">INTERACTIVE COMPANION UNIT // v2.0.77</p>
+        </div>
+
+        <!-- Integrated NEON-01 Cyber Pet Console -->
+        <div id="pet-module-root" class="glass-card rounded-3xl p-5 sm:p-8 lg:p-10 max-w-4xl mx-auto relative overflow-hidden">
+          <!-- Top Status Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-white/15">
+            <div class="flex items-center gap-3">
+              <div class="w-3 h-3 rounded-full bg-cyberCyan shadow-[0_0_10px_#00f3ff] animate-pulse" id="status-dot"></div>
+              <div>
+                <h3 class="font-orbitron font-black text-base sm:text-lg tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyberCyan via-white to-cyberPink">
+                  NEON-01
+                </h3>
+                <p class="font-mono text-[10px] sm:text-xs text-cyberCyan/70 tracking-wider">CYBER PET UNIT // v2.0.77</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-xs bg-black/45 border border-cyberPurple/50 px-3 py-1.5 rounded-lg backdrop-blur-sm">
+              <span class="text-cyberPurple">SYS:</span>
+              <span id="sys-status-text" class="text-cyberCyan font-bold">ONLINE</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <!-- Left: Pet Interactive Stage -->
+            <div class="lg:col-span-6 flex flex-col items-center justify-center relative">
+              <!-- Terminal Speech Bubble -->
+              <div id="speech-bubble" class="bubble-pop relative mb-3 max-w-[95%] bg-black/65 backdrop-blur-md border border-cyberCyan/70 rounded-xl px-4 py-2.5 pet-glow-box-cyan">
+                <div class="flex items-center justify-between mb-1 border-b border-cyberCyan/30 pb-1">
+                  <span class="font-mono text-[10px] text-cyberCyan tracking-wider">&gt;_ MSG_LOG</span>
+                  <span class="flex gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyberPink"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyberCyan"></span>
+                  </span>
+                </div>
+                <p id="speech-text" class="text-sm text-white/95 font-medium leading-relaxed text-center">
+                  系統正常運作中，需要幫忙嗎？
+                </p>
+                <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-[#0b0714] border-r border-b border-cyberCyan/70 rotate-45"></div>
+              </div>
+
+              <!-- Pet Body Container -->
+              <div id="pet-wrapper" class="pet-container relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center cursor-pointer" title="點擊摸摸 NEON-01">
+                <!-- Sleep Zzz -->
+                <div id="zzz-container" class="hidden absolute top-2 right-4 font-orbitron font-bold text-cyberPurple text-xl pointer-events-none z-30">
+                  <span class="zzz-item absolute" style="animation-delay: 0s;">Z</span>
+                  <span class="zzz-item absolute text-sm" style="animation-delay: 0.9s; left: 10px;">z</span>
+                  <span class="zzz-item absolute text-xs" style="animation-delay: 1.8s; left: -5px;">z</span>
+                </div>
+
+                <!-- Scan Beam SVG -->
+                <svg id="scan-beam" class="hidden absolute top-[46%] left-1/2 -translate-x-1/2 w-56 h-48 pointer-events-none z-30" viewBox="0 0 200 180">
+                  <defs>
+                    <linearGradient id="beamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" style="stop-color:#00f3ff; stop-opacity:0.85" />
+                      <stop offset="100%" style="stop-color:#00f3ff; stop-opacity:0" />
+                    </linearGradient>
+                  </defs>
+                  <polygon points="75,0 125,0 195,180 5,180" fill="url(#beamGrad)" />
+                  <line x1="25" y1="90" x2="175" y2="90" stroke="#ffffff" stroke-width="2" stroke-opacity="0.8" />
+                </svg>
+
+                <!-- Float Layer -->
+                <div id="pet-float-layer" class="pet-float w-full h-full flex items-center justify-center">
+                  <div id="pet-action-layer" class="w-full h-full flex items-center justify-center">
+                    <!-- Cyber Mecha Cat SVG -->
+                    <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-[0_15px_25px_rgba(0,0,0,0.8)]">
+                      <defs>
+                        <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#2a1b47"/>
+                          <stop offset="50%" stop-color="#170f2b"/>
+                          <stop offset="100%" stop-color="#0d081a"/>
+                        </linearGradient>
+                        <radialGradient id="screenGrad" cx="50%" cy="50%" r="60%">
+                          <stop offset="0%" stop-color="#120c24"/>
+                          <stop offset="100%" stop-color="#05020a"/>
+                        </radialGradient>
+                        <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                          <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
+                          <feMerge>
+                            <feMergeNode in="coloredBlur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                          </feMerge>
+                        </filter>
+                      </defs>
+
+                      <g class="halo-anim">
+                        <ellipse cx="130" cy="36" rx="46" ry="10" fill="none" stroke="#00f3ff" stroke-width="3.5" filter="url(#neonGlow)"/>
+                        <ellipse cx="130" cy="36" rx="38" ry="6" fill="none" stroke="#ff2a85" stroke-width="1.5" stroke-dasharray="10 6"/>
+                      </g>
+
+                      <g>
+                        <path d="M58 100 L48 42 Q50 35 60 40 L102 74 Z" fill="url(#bodyGrad)" stroke="#9d4edd" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M62 88 L56 54 L88 76 Z" fill="#ff2a85" fill-opacity="0.8" filter="url(#neonGlow)"/>
+                        <circle cx="52" cy="40" r="3" fill="#00f3ff" filter="url(#neonGlow)"/>
+                      </g>
+
+                      <g>
+                        <path d="M202 100 L212 42 Q210 35 200 40 L158 74 Z" fill="url(#bodyGrad)" stroke="#9d4edd" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M198 88 L204 54 L172 76 Z" fill="#00f3ff" fill-opacity="0.8" filter="url(#neonGlow)"/>
+                        <circle cx="208" cy="40" r="3" fill="#ff2a85" filter="url(#neonGlow)"/>
+                      </g>
+
+                      <rect x="28" y="122" width="16" height="44" rx="8" fill="#1a1033" stroke="#00f3ff" stroke-width="2.5"/>
+                      <rect x="216" y="122" width="16" height="44" rx="8" fill="#1a1033" stroke="#ff2a85" stroke-width="2.5"/>
+                      <line x1="36" y1="132" x2="36" y2="156" stroke="#00f3ff" stroke-width="2" filter="url(#neonGlow)"/>
+                      <line x1="224" y1="132" x2="224" y2="156" stroke="#ff2a85" stroke-width="2" filter="url(#neonGlow)"/>
+
+                      <ellipse cx="130" cy="228" rx="48" ry="8" fill="#00f3ff" fill-opacity="0.25" filter="url(#neonGlow)"/>
+                      <ellipse cx="130" cy="228" rx="28" ry="4" fill="#ff2a85" fill-opacity="0.5"/>
+
+                      <rect x="40" y="72" width="180" height="142" rx="58" fill="url(#bodyGrad)" stroke="#9d4edd" stroke-width="4"/>
+                      <path d="M110 72 L150 72" stroke="#00f3ff" stroke-width="3" stroke-linecap="round" filter="url(#neonGlow)"/>
+
+                      <rect x="58" y="92" width="144" height="102" rx="34" fill="url(#screenGrad)" stroke="#00f3ff" stroke-width="2" stroke-opacity="0.7"/>
+
+                      <g id="face-track-group" style="transition: transform 0.08s ease-out;">
+                        <g id="expression-layer" filter="url(#neonGlow)"></g>
+                        <ellipse cx="82" cy="158" rx="8" ry="4" fill="#ff2a85" fill-opacity="0.45"/>
+                        <ellipse cx="178" cy="158" rx="8" ry="4" fill="#ff2a85" fill-opacity="0.45"/>
+                      </g>
+
+                      <path d="M84 102 Q130 96 176 102" stroke="#ffffff" stroke-width="2" stroke-opacity="0.18" stroke-linecap="round" fill="none"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <p class="text-[11px] font-mono text-white/50 mt-1 tracking-widest uppercase">Click pet to interact // Eye track enabled</p>
+            </div>
+
+            <!-- Right: Status Bars & Control Buttons -->
+            <div class="lg:col-span-6 flex flex-col gap-5">
+              <!-- Status Bars -->
+              <div class="bg-black/45 backdrop-blur-md border border-cyberPurple/50 rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-[0_0_25px_rgba(157,78,221,0.15)]">
+                <!-- Energy -->
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex justify-between items-center text-xs font-mono">
+                    <span class="text-cyberCyan font-bold tracking-wider">⚡ 能量 ENERGY</span>
+                    <span id="val-energy" class="text-white/95">85%</span>
+                  </div>
+                  <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden p-[1px] border border-cyberCyan/30">
+                    <div id="bar-energy" class="progress-bar-fill h-full rounded-full bg-gradient-to-r from-blue-500 to-cyberCyan shadow-[0_0_10px_#00f3ff]" style="width: 85%;"></div>
+                  </div>
+                </div>
+
+                <!-- Mood -->
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex justify-between items-center text-xs font-mono">
+                    <span class="text-cyberPink font-bold tracking-wider">♥ 心情 MOOD</span>
+                    <span id="val-mood" class="text-white/95">90%</span>
+                  </div>
+                  <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden p-[1px] border border-cyberPink/30">
+                    <div id="bar-mood" class="progress-bar-fill h-full rounded-full bg-gradient-to-r from-cyberPurple to-cyberPink shadow-[0_0_10px_#ff2a85]" style="width: 90%;"></div>
+                  </div>
+                </div>
+
+                <!-- Sync -->
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex justify-between items-center text-xs font-mono">
+                    <span class="text-cyberPurple font-bold tracking-wider">◈ 同步 SYNC</span>
+                    <span id="val-sync" class="text-white/95">72%</span>
+                  </div>
+                  <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden p-[1px] border border-cyberPurple/30">
+                    <div id="bar-sync" class="progress-bar-fill h-full rounded-full bg-gradient-to-r from-indigo-500 via-cyberPurple to-cyberCyan shadow-[0_0_10px_#9d4edd]" style="width: 72%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="grid grid-cols-2 gap-3">
+                <button id="btn-pet" type="button" class="cyber-btn interactive-btn bg-cyberPink/20 hover:bg-cyberPink/35 border border-cyberPink text-white font-bold py-3.5 px-3 flex flex-col items-center justify-center gap-0.5 pet-glow-box-pink cursor-pointer">
+                  <span class="text-sm sm:text-base tracking-wide">摸頭</span>
+                  <span class="font-mono text-[10px] text-cyberPink">PET</span>
+                </button>
+
+                <button id="btn-feed" type="button" class="cyber-btn interactive-btn bg-cyberCyan/20 hover:bg-cyberCyan/35 border border-cyberCyan text-white font-bold py-3.5 px-3 flex flex-col items-center justify-center gap-0.5 pet-glow-box-cyan cursor-pointer">
+                  <span class="text-sm sm:text-base tracking-wide">餵食數據</span>
+                  <span class="font-mono text-[10px] text-cyberCyan">FEED</span>
+                </button>
+
+                <button id="btn-scan" type="button" class="cyber-btn interactive-btn bg-cyberPurple/25 hover:bg-cyberPurple/45 border border-cyberPurple text-white font-bold py-3.5 px-3 flex flex-col items-center justify-center gap-0.5 shadow-[0_0_15px_rgba(157,78,221,0.3)] cursor-pointer">
+                  <span class="text-sm sm:text-base tracking-wide">環境掃描</span>
+                  <span class="font-mono text-[10px] text-purple-300">SCAN</span>
+                </button>
+
+                <button id="btn-sleep" type="button" class="cyber-btn interactive-btn bg-slate-800/70 hover:bg-slate-700/80 border border-slate-500 text-white font-bold py-3.5 px-3 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                  <span id="sleep-btn-zh" class="text-sm sm:text-base tracking-wide">休眠模式</span>
+                  <span id="sleep-btn-en" class="font-mono text-[10px] text-slate-300">SLEEP</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT V: CONNECT / TERMINAL ==================== -->
+    <section id="act-5" class="act-section flex-col justify-between min-h-screen">
+      <div class="w-full max-w-5xl mx-auto my-auto text-center parallax-layer" data-depth="0.05">
+        <p class="font-orbitron text-xs tracking-[0.35em] text-neonPink mb-3 glow-text-pink">ACT V — 連結・終端 // CONNECT</p>
+        <h2 class="font-orbitron font-black text-3xl sm:text-5xl md:text-6xl text-white mb-4">
+          ESTABLISH <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonCyan to-neonPink glow-text-cyan">LINK</span>
+        </h2>
+        <p class="text-slate-100/90 text-sm sm:text-base max-w-xl mx-auto mb-10">
+          歡迎透過以下任一終端節點聯繫合作、交流或探索更多數位專案。
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto mb-10">
+          <a href="https://github.com/lisia9162-bot" target="_blank" rel="noopener noreferrer" class="interactive-btn glass-card rounded-2xl p-5 flex items-center gap-4 text-left group">
+            <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white group-hover:border-neonCyan group-hover:text-neonCyan transition">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 015.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.4-5.25 5.68.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.8.55A11.51 11.51 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            </div>
+            <div>
+              <p class="font-orbitron text-[10px] tracking-[0.2em] text-neonCyan">GITHUB</p>
+              <p class="text-sm text-white font-medium">lisia9162-bot</p>
+            </div>
+          </a>
+
+          <a href="https://www.instagram.com/shinotsuki123" target="_blank" rel="noopener noreferrer" class="interactive-btn glass-card rounded-2xl p-5 flex items-center gap-4 text-left group">
+            <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white group-hover:border-neonPink group-hover:text-neonPink transition">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.75 5.75 0 0122 7.75v8.5A5.75 5.75 0 0116.25 22h-8.5A5.75 5.75 0 012 16.25v-8.5A5.75 5.75 0 017.75 2zm0 2A3.75 3.75 0 004 7.75v8.5A3.75 3.75 0 007.75 20h8.5A3.75 3.75 0 0020 16.25v-8.5A3.75 3.75 0 0016.25 4h-8.5zM12 7a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zm5.25-3.5a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5z"/></svg>
+            </div>
+            <div>
+              <p class="font-orbitron text-[10px] tracking-[0.2em] text-neonPink">IG / THREADS</p>
+              <p class="text-sm text-white font-medium">@shinotsuki123</p>
+            </div>
+          </a>
+
+          <div class="glass-card rounded-2xl p-5 flex items-center gap-4 text-left">
+            <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-neonCyan">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.87.24-1.46 1.5-1.46h1.6V4.95C16.32 4.91 15.37 4.8 14.27 4.8c-2.3 0-3.87 1.4-3.87 3.98V11H7.7v3h2.7v8h3.1z"/></svg>
+            </div>
+            <div>
+              <p class="font-orbitron text-[10px] tracking-[0.2em] text-neonCyan">FACEBOOK</p>
+              <p class="text-sm text-white font-medium">白曦月</p>
+            </div>
+          </div>
+
+          <button type="button" data-copy="shinotsuki1001" data-label="LINE ID" class="interactive-btn copy-btn glass-card rounded-2xl p-5 flex items-center gap-4 text-left group">
+            <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-emerald-300 group-hover:border-emerald-300 transition">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 3C6.48 3 2 6.58 2 11c0 3.04 2.13 5.68 5.29 7.03-.18.67-.66 2.43-.75 2.8-.12.46.17.45.35.33.14-.09 2.3-1.56 3.23-2.19.61.09 1.24.13 1.88.13 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>
+            </div>
+            <div>
+              <p class="font-orbitron text-[10px] tracking-[0.2em] text-emerald-300">LINE (TAP TO COPY)</p>
+              <p class="text-sm text-white font-medium">shinotsuki1001</p>
+            </div>
+          </button>
+
+          <button type="button" data-copy="lisia9162@gmail.com" data-label="Email" class="interactive-btn copy-btn sm:col-span-2 lg:col-span-2 glass-card rounded-2xl p-5 flex items-center justify-between gap-4 text-left group">
+            <div class="flex items-center gap-4">
+              <div class="w-11 h-11 rounded-xl bg-neonPink/20 border border-neonPink/50 flex items-center justify-center text-neonPink group-hover:bg-neonCyan group-hover:text-midnight group-hover:border-neonCyan transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="font-orbitron text-[10px] tracking-[0.2em] text-neonCyan">EMAIL TERMINAL (ONE-CLICK COPY)</p>
+                <p class="text-sm sm:text-base text-white font-medium break-all">lisia9162@gmail.com</p>
+              </div>
+            </div>
+            <span class="hidden sm:inline-flex px-3 py-1 rounded-full font-orbitron text-[10px] bg-white/10 text-slate-100 group-hover:text-neonCyan transition">COPY</span>
+          </button>
+        </div>
+
+        <button id="back-to-top" type="button" class="interactive-btn inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-gradient-to-r from-neonPink/35 to-neonCyan/30 border border-neonPink/70 text-white font-orbitron text-xs tracking-[0.22em] hover:border-neonCyan hover:shadow-[0_0_26px_rgba(56,242,255,0.5)] transition">
+          <svg class="w-4 h-4 text-neonCyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+          </svg>
+          BACK TO CORE
+        </button>
+      </div>
+
+      <footer class="w-full max-w-6xl mx-auto pt-8 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-orbitron tracking-[0.18em] text-pink-100/75">
+        <span>© 2026 JOEY // 林曉嫻 (白曦月)</span>
+        <span>SYNTHWAVE CITY 2.5D + NEON-01 // TAICHUNG, TW</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="px-5 py-2.5 rounded-full bg-midnight/90 border border-neonPink/80 text-neonCyan font-orbitron text-xs tracking-[0.15em] shadow-[0_0_25px_rgba(255,82,217,0.45)] backdrop-blur-md">
+    COPIED TO CLIPBOARD
+  </div>
+
+  <!-- Interactive Three.js + GSAP ScrollTrigger + NEON-01 Cyber Pet Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+       * 1. CUSTOM HEART CURSOR & TRAILING PARTICLE HEARTS
+       * --------------------------------------------------------- */
+      const cursor = document.getElementById('custom-cursor');
+      const mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2, nx: 0, ny: 0 };
+      let lastParticleTime = 0;
+
+      function spawnHeartParticle(x, y) {
+        const now = performance.now();
+        if (now - lastParticleTime < 55) return;
+        lastParticleTime = now;
+
+        const heart = document.createElement('div');
+        heart.className = 'heart-particle';
+        const size = 8 + Math.random() * 8;
+        const colors = ['#ff52d9', '#38f2ff', '#c084fc'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        heart.style.left = `${x + (Math.random() - 0.5) * 14}px`;
+        heart.style.top = `${y + (Math.random() - 0.5) * 14}px`;
+        heart.style.width = `${size}px`;
+        heart.style.height = `${size}px`;
+        heart.innerHTML = `<svg viewBox="0 0 24 24" fill="${color}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 900);
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.nx = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.ny = -(e.clientY / window.innerHeight) * 2 + 1;
+
+        if (cursor) {
+          cursor.style.left = `${e.clientX}px`;
+          cursor.style.top = `${e.clientY}px`;
+        }
+        spawnHeartParticle(e.clientX, e.clientY);
+      }, { passive: true });
+
+      document.querySelectorAll('a, button, .interactive-btn, .glass-card, #pet-wrapper').forEach((el) => {
+        el.addEventListener('mouseenter', () => cursor && cursor.classList.add('cursor-hover'));
+        el.addEventListener('mouseleave', () => cursor && cursor.classList.remove('cursor-hover'));
+      });
+
+      /* ---------------------------------------------------------
+       * 2. THREE.JS — SYNTHWAVE CYBERPUNK CITY + HIGHWAY + MOON
+       * --------------------------------------------------------- */
+      const canvas = document.getElementById('webgl-canvas');
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x281858, 0.017);
+
+      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 240);
+      camera.position.set(0, 3.2, 16);
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      scene.add(new THREE.AmbientLight(0x8866cc, 0.85));
+
+      const cyanLight = new THREE.PointLight(0x38f2ff, 3.2, 90);
+      cyanLight.position.set(16, 12, 10);
+      scene.add(cyanLight);
+
+      const pinkLight = new THREE.PointLight(0xff52d9, 3.6, 110);
+      pinkLight.position.set(-8, 8, -32);
+      scene.add(pinkLight);
+
+      const starCount = 1400;
+      const starPositions = new Float32Array(starCount * 3);
+      const starColors = new Float32Array(starCount * 3);
+      const cCyan = new THREE.Color(0x38f2ff);
+      const cPink = new THREE.Color(0xff77e9);
+      const cWhite = new THREE.Color(0xffffff);
+
+      for (let i = 0; i < starCount; i++) {
+        const i3 = i * 3;
+        starPositions[i3] = (Math.random() - 0.5) * 140;
+        starPositions[i3 + 1] = Math.random() * 55 + 4;
+        starPositions[i3 + 2] = (Math.random() - 0.5) * 140 - 30;
+        const r = Math.random();
+        const col = r < 0.35 ? cCyan : (r < 0.65 ? cPink : cWhite);
+        starColors[i3] = col.r;
+        starColors[i3 + 1] = col.g;
+        starColors[i3 + 2] = col.b;
+      }
+
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+      const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.22, vertexColors: true, transparent: true, opacity: 0.9 }));
+      scene.add(stars);
+
+      const moon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 24, 24), new THREE.MeshBasicMaterial({ color: 0xffe4fb }));
+      moon.position.set(-2.5, 13, -72);
+      scene.add(moon);
+
+      const moonShadow = new THREE.Mesh(new THREE.SphereGeometry(2.05, 24, 24), new THREE.MeshBasicMaterial({ color: 0x20184f }));
+      moonShadow.position.set(-1.6, 13.7, -70.6);
+      scene.add(moonShadow);
+
+      const water = new THREE.Mesh(
+        new THREE.PlaneGeometry(180, 180, 32, 32),
+        new THREE.MeshStandardMaterial({ color: 0x251b5a, emissive: 0x62218f, emissiveIntensity: 0.48, roughness: 0.12, metalness: 0.85, transparent: true, opacity: 0.86 })
+      );
+      water.rotation.x = -Math.PI / 2;
+      water.position.y = -3.8;
+      scene.add(water);
+
+      const gridHelper = new THREE.GridHelper(160, 48, 0xff52d9, 0x38f2ff);
+      gridHelper.position.y = -3.72;
+      gridHelper.material.transparent = true;
+      gridHelper.material.opacity = 0.22;
+      scene.add(gridHelper);
+
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-18, -1.6, 22),
+        new THREE.Vector3(-3, -1.8, 6),
+        new THREE.Vector3(7, -1.9, -10),
+        new THREE.Vector3(-6, -2.0, -28),
+        new THREE.Vector3(3, -2.1, -48),
+        new THREE.Vector3(0, -2.1, -72)
+      ]);
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.72, 8, false), new THREE.MeshBasicMaterial({ color: 0xff52d9, transparent: true, opacity: 0.85 })));
+      const roadCore = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.26, 6, false), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      roadCore.position.y = 0.48;
+      scene.add(roadCore);
+
+      const pulseGroup = new THREE.Group();
+      const pulseGeo = new THREE.SphereGeometry(0.18, 10, 10);
+      const pulses = [];
+      for (let i = 0; i < 16; i++) {
+        const mesh = new THREE.Mesh(pulseGeo, new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38f2ff : 0xffffff }));
+        pulseGroup.add(mesh);
+        pulses.push({ mesh, offset: i / 16, speed: 0.045 + Math.random() * 0.025 });
+      }
+      scene.add(pulseGroup);
+
+      const cityGroup = new THREE.Group();
+      const buildingBaseMat = new THREE.MeshStandardMaterial({ color: 0x181c4a, roughness: 0.35, metalness: 0.7 });
+      const neonCyanMat = new THREE.MeshBasicMaterial({ color: 0x38f2ff });
+      const neonPinkMat = new THREE.MeshBasicMaterial({ color: 0xff52d9 });
+
+      for (let i = 0; i < 54; i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const w = 1.6 + Math.random() * 2.8;
+        const d = 1.6 + Math.random() * 2.8;
+        const h = 8 + Math.random() * 26;
+        const x = side * (9 + Math.random() * 26);
+        const z = -Math.random() * 68 + 10;
+
+        const bMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), buildingBaseMat);
+        bMesh.position.set(x, h / 2 - 3.8, z);
+        cityGroup.add(bMesh);
+
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.14, h * (0.4 + Math.random() * 0.5), 0.14), Math.random() > 0.45 ? neonCyanMat : neonPinkMat);
+        strip.position.set(x - side * (w / 2 + 0.05), bMesh.position.y + (Math.random() - 0.5) * 2, z + d / 2 + 0.05);
+        cityGroup.add(strip);
+
+        if (Math.random() > 0.5) {
+          const sign = new THREE.Mesh(new THREE.BoxGeometry(w * 0.75, 0.55 + Math.random() * 1.1, 0.15), Math.random() > 0.5 ? neonCyanMat : neonPinkMat);
+          sign.position.set(x, -3.8 + h * (0.45 + Math.random() * 0.4), z + d / 2 + 0.08);
+          cityGroup.add(sign);
+        }
+      }
+      scene.add(cityGroup);
+
+      const coreGroup = new THREE.Group();
+      coreGroup.position.set(0, 4.2, -6);
+      scene.add(coreGroup);
+      const coreWire = new THREE.Mesh(new THREE.IcosahedronGeometry(2.1, 1), new THREE.MeshBasicMaterial({ color: 0x38f2ff, wireframe: true, transparent: true, opacity: 0.42 }));
+      coreGroup.add(coreWire);
+      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.03, 12, 90), new THREE.MeshBasicMaterial({ color: 0xff52d9, transparent: true, opacity: 0.65 }));
+      ring1.rotation.x = Math.PI * 0.36;
+      coreGroup.add(ring1);
+
+      /* ---------------------------------------------------------
+       * 3. GSAP SCROLLTRIGGER 5-ACT CHOREOGRAPHY
+       * --------------------------------------------------------- */
+      gsap.registerPlugin(ScrollTrigger);
+
+      const camTL = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#scroll-container',
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1
+        }
+      });
+
+      camTL
+        .to(camera.position, { z: -2, y: 4.5, x: -2.2, ease: 'power1.inOut', duration: 1 })
+        .to(camera.rotation, { y: -0.08, x: -0.02, duration: 1 }, '<')
+        .to(camera.position, { z: -20, x: 4.5, y: 3.0, ease: 'power1.inOut', duration: 1 })
+        .to(camera.rotation, { y: 0.14, x: -0.06, duration: 1 }, '<')
+        .to(camera.position, { z: -36, x: -3.2, y: 7.2, ease: 'power1.inOut', duration: 1 })
+        .to(camera.rotation, { y: -0.1, x: -0.12, duration: 1 }, '<')
+        .to(camera.position, { z: 20, x: 0, y: 4.8, ease: 'power2.out', duration: 1 })
+        .to(camera.rotation, { y: 0, x: -0.04, duration: 1 }, '<');
+
+      const navDots = document.querySelectorAll('.nav-dot');
+      const hudActNumber = document.getElementById('hud-act-number');
+      const hudProgressFill = document.getElementById('hud-progress-fill');
+
+      ScrollTrigger.create({
+        trigger: '#scroll-container',
+        start: 'top top',
+        end: 'bottom bottom',
+        onUpdate: (self) => {
+          const pct = self.progress * 100;
+          if (hudProgressFill) hudProgressFill.style.height = `${pct}%`;
+          const actIdx = Math.min(5, Math.max(1, Math.floor(self.progress * 5) + 1));
+          if (hudActNumber) hudActNumber.textContent = `0${actIdx} / 05`;
+          navDots.forEach((dot) => dot.classList.toggle('active', Number(dot.dataset.act) === actIdx));
+        }
+      });
+
+      const parallaxLayers = document.querySelectorAll('.parallax-layer');
+      document.querySelectorAll('.tilt-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateZ(6px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translateZ(0px)';
+        });
+      });
+
+      const toast = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+      function copyText(text, label) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast(`${label} COPIED: ${text}`);
+        } catch (err) {
+          showToast(`COPY FAILED — ${text}`);
+        }
+        document.body.removeChild(temp);
+      }
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copy, btn.dataset.label || 'TEXT'));
+      });
+      const backToTop = document.getElementById('back-to-top');
+      if (backToTop) backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      const clock = new THREE.Clock();
+      function animateThree() {
+        requestAnimationFrame(animateThree);
+        const t = clock.getElapsedTime();
+        coreWire.rotation.y += 0.004;
+        coreWire.rotation.x += 0.002;
+        ring1.rotation.z += 0.007;
+        stars.rotation.y = t * 0.01;
+        pulses.forEach((p) => {
+          const u = (p.offset + t * p.speed) % 1;
+          const pos = curve.getPointAt(u);
+          p.mesh.position.set(pos.x, pos.y + 0.65, pos.z);
+        });
+        scene.rotation.y += (mouse.nx * 0.05 - scene.rotation.y) * 0.04;
+        scene.rotation.x += (-mouse.ny * 0.03 - scene.rotation.x) * 0.04;
+        parallaxLayers.forEach((layer) => {
+          const depth = parseFloat(layer.dataset.depth || '0.04');
+          layer.style.transform = `translate3d(${mouse.nx * depth * 120}px, ${-mouse.ny * depth * 90}px, 0)`;
+        });
+        renderer.render(scene, camera);
+      }
+
+      /* ---------------------------------------------------------
+       * 4. NEON-01 CYBER PET LOGIC & PARTICLE CANVAS
+       * --------------------------------------------------------- */
+      const petState = {
+        energy: 85,
+        mood: 90,
+        sync: 72,
+        isSleeping: false,
+        currentExpression: 'normal',
+        expressionTimer: null
+      };
+
+      const petDialogs = {
+        idle: [
+          '系統正常運作中，需要幫忙嗎？',
+          '偵測到主人的靠近，心跳頻率加速中～',
+          '今天也要一起探索賽博空間嗎？',
+          '正在背景清理快取記憶體...',
+          '喵！所有神經網路節點均處於最佳狀態。'
+        ],
+        pet: [
+          '呼嚕嚕... 觸覺感測器回傳極度舒適訊號！',
+          '好感度與同步率上升！最喜歡主人了～',
+          '警告：CPU 溫度因害羞而上升 5°C！',
+          '再多摸一下嘛，這對我的核心運作很有幫助 ♥'
+        ],
+        feed: [
+          '數據流真美味！010101～',
+          '已吸收高純度霓虹封包，能量補充完畢！',
+          '喵嗚～這份演算法點心充滿了電光紫的味道！',
+          '資料庫更新完成，電池續航力大幅提升！'
+        ],
+        scan: [
+          '掃描完成：偵測到前方有一位超級棒的主人！',
+          '環境分析：安全等級 S，適合放空與摸貓。',
+          '網路頻寬偵測：心靈連線延遲為 0ms。',
+          '掃描異常：發現過量的可愛能量正在擴散！'
+        ],
+        sleep: [
+          '進入低功耗休眠模式... Zzz...',
+          '正在將今日的回憶備份至雲端夢境...',
+          '螢幕亮度已調暗，能量緩慢恢復中...'
+        ],
+        wake: [
+          '系統重新啟動完成！早安，主人！',
+          '能量充電完畢，準備好繼續陪伴您了！'
+        ]
+      };
+
+      const elPetRoot = document.getElementById('pet-module-root');
+      const elEnergyVal = document.getElementById('val-energy');
+      const elMoodVal = document.getElementById('val-mood');
+      const elSyncVal = document.getElementById('val-sync');
+      const elEnergyBar = document.getElementById('bar-energy');
+      const elMoodBar = document.getElementById('bar-mood');
+      const elSyncBar = document.getElementById('bar-sync');
+      const elMiniEnergy = document.getElementById('mini-pet-energy');
+      const elMiniDot = document.getElementById('mini-pet-dot');
+      const elSpeechText = document.getElementById('speech-text');
+      const elSpeechBubble = document.getElementById('speech-bubble');
+      const elExpressionLayer = document.getElementById('expression-layer');
+      const elFaceTrackGroup = document.getElementById('face-track-group');
+      const elPetWrapper = document.getElementById('pet-wrapper');
+      const elPetActionLayer = document.getElementById('pet-action-layer');
+      const elScanBeam = document.getElementById('scan-beam');
+      const elZzzContainer = document.getElementById('zzz-container');
+      const elSysStatus = document.getElementById('sys-status-text');
+      const elStatusDot = document.getElementById('status-dot');
+      const elSleepBtnZh = document.getElementById('sleep-btn-zh');
+      const elSleepBtnEn = document.getElementById('sleep-btn-en');
+
+      function setPetExpression(type, duration = 0) {
+        petState.currentExpression = type;
+        let svgContent = '';
+        switch (type) {
+          case 'happy':
+            svgContent = `
+              <path d="M84 142 Q98 122 112 142" fill="none" stroke="#00f3ff" stroke-width="6" stroke-linecap="round"/>
+              <path d="M148 142 Q162 122 176 142" fill="none" stroke="#00f3ff" stroke-width="6" stroke-linecap="round"/>
+              <path d="M122 158 Q130 166 138 158" fill="none" stroke="#ff2a85" stroke-width="3.5" stroke-linecap="round"/>
+            `;
+            break;
+          case 'love':
+            svgContent = `
+              <path d="M98 148 C98 148 82 135 82 126 C82 119 91 117 98 126 C105 117 114 119 114 126 C114 135 98 148 98 148 Z" fill="#ff2a85"/>
+              <path d="M162 148 C162 148 146 135 146 126 C146 119 155 117 162 126 C169 117 178 119 178 126 C178 135 162 148 162 148 Z" fill="#ff2a85"/>
+              <path d="M120 158 Q130 170 140 158" fill="none" stroke="#00f3ff" stroke-width="3.5" stroke-linecap="round"/>
+            `;
+            break;
+          case 'eat':
+            svgContent = `
+              <path d="M86 126 L108 136 L86 146" fill="none" stroke="#00f3ff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M174 126 L152 136 L174 146" fill="none" stroke="#00f3ff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="130" cy="160" r="6" fill="#ff2a85"/>
+            `;
+            break;
+          case 'scan':
+            svgContent = `
+              <rect x="80" y="128" width="36" height="14" rx="4" fill="#00f3ff"/>
+              <rect x="144" y="128" width="36" height="14" rx="4" fill="#00f3ff"/>
+              <line x1="120" y1="160" x2="140" y2="160" stroke="#00f3ff" stroke-width="3" stroke-linecap="round"/>
+            `;
+            break;
+          case 'sleep':
+            svgContent = `
+              <line x1="84" y1="138" x2="112" y2="138" stroke="#9d4edd" stroke-width="5" stroke-linecap="round"/>
+              <line x1="148" y1="138" x2="176" y2="138" stroke="#9d4edd" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="130" cy="158" r="3" fill="#9d4edd"/>
+            `;
+            break;
+          default:
+            svgContent = `
+              <rect x="86" y="120" width="24" height="30" rx="12" fill="#00f3ff"/>
+              <circle cx="94" cy="128" r="4" fill="#ffffff"/>
+              <rect x="150" y="120" width="24" height="30" rx="12" fill="#00f3ff"/>
+              <circle cx="158" cy="128" r="4" fill="#ffffff"/>
+              <path d="M123 156 Q126.5 161 130 156 Q133.5 161 137 156" fill="none" stroke="#ff2a85" stroke-width="3" stroke-linecap="round"/>
+            `;
+            break;
+        }
+        elExpressionLayer.innerHTML = svgContent;
+        if (petState.expressionTimer) clearTimeout(petState.expressionTimer);
+        if (duration > 0) {
+          petState.expressionTimer = setTimeout(() => {
+            if (!petState.isSleeping) setPetExpression('normal');
+          }, duration);
+        }
+      }
+
+      function updatePetUI() {
+        petState.energy = Math.max(0, Math.min(100, Math.round(petState.energy)));
+        petState.mood = Math.max(0, Math.min(100, Math.round(petState.mood)));
+        petState.sync = Math.max(0, Math.min(100, Math.round(petState.sync)));
+
+        elEnergyVal.textContent = `${petState.energy}%`;
+        elMoodVal.textContent = `${petState.mood}%`;
+        elSyncVal.textContent = `${petState.sync}%`;
+        elEnergyBar.style.width = `${petState.energy}%`;
+        elMoodBar.style.width = `${petState.mood}%`;
+        elSyncBar.style.width = `${petState.sync}%`;
+        if (elMiniEnergy) elMiniEnergy.textContent = `${petState.energy}%`;
+      }
+
+      function showPetDialog(category) {
+        const list = petDialogs[category];
+        const msg = list[Math.floor(Math.random() * list.length)];
+        elSpeechBubble.style.transform = 'scale(0.95)';
+        elSpeechBubble.style.opacity = '0.7';
+        setTimeout(() => {
+          elSpeechText.textContent = msg;
+          elSpeechBubble.style.transform = 'scale(1)';
+          elSpeechBubble.style.opacity = '1';
+        }, 120);
+      }
+
+      function triggerPetAnim(animClass) {
+        elPetActionLayer.classList.remove('anim-jump', 'anim-eat');
+        void elPetActionLayer.offsetWidth;
+        elPetActionLayer.classList.add(animClass);
+      }
+
+      // Particle Canvas
+      const pCanvas = document.getElementById('pet-particle-canvas');
+      const pCtx = pCanvas.getContext('2d');
+      let petParticles = [];
+
+      function resizePetCanvas() {
+        pCanvas.width = window.innerWidth;
+        pCanvas.height = window.innerHeight;
+      }
+      resizePetCanvas();
+
+      function spawnPetParticles(x, y, type, count = 1) {
+        for (let i = 0; i < count; i++) {
+          if (type === 'heart') {
+            petParticles.push({
+              x: x + (Math.random() - 0.5) * 90,
+              y: y + (Math.random() - 0.5) * 40,
+              vx: (Math.random() - 0.5) * 2.5,
+              vy: -2.2 - Math.random() * 2.5,
+              life: 1,
+              decay: 0.015 + Math.random() * 0.01,
+              size: 14 + Math.random() * 10,
+              color: Math.random() > 0.3 ? '#ff2a85' : '#9d4edd',
+              text: '♥'
+            });
+          } else if (type === 'data') {
+            petParticles.push({
+              x: x + (Math.random() - 0.5) * 110,
+              y: y + (Math.random() - 0.5) * 50,
+              vx: (Math.random() - 0.5) * 1.8,
+              vy: -2.5 - Math.random() * 2.2,
+              life: 1,
+              decay: 0.018 + Math.random() * 0.01,
+              size: 14 + Math.random() * 8,
+              color: Math.random() > 0.3 ? '#00f3ff' : '#ffffff',
+              text: Math.random() > 0.5 ? '1' : '0'
+            });
+          }
+        }
+      }
+
+      function animatePetParticles() {
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        for (let i = petParticles.length - 1; i >= 0; i--) {
+          const p = petParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            petParticles.splice(i, 1);
+            continue;
+          }
+          pCtx.save();
+          pCtx.globalAlpha = p.life;
+          pCtx.fillStyle = p.color;
+          pCtx.shadowColor = p.color;
+          pCtx.shadowBlur = 10;
+          pCtx.font = `bold ${p.size}px "Orbitron", monospace`;
+          pCtx.textAlign = 'center';
+          pCtx.fillText(p.text, p.x, p.y);
+          pCtx.restore();
+        }
+        requestAnimationFrame(animatePetParticles);
+      }
+
+      function handlePetEyeTrack(clientX, clientY) {
+        if (petState.isSleeping) {
+          elFaceTrackGroup.style.transform = 'translate(0px, 0px)';
+          return;
+        }
+        const rect = elPetWrapper.getBoundingClientRect();
+        const deltaX = clientX - (rect.left + rect.width / 2);
+        const deltaY = clientY - (rect.top + rect.height / 2);
+        const moveX = Math.max(-10, Math.min(10, deltaX / 25));
+        const moveY = Math.max(-10, Math.min(10, deltaY / 25));
+        elFaceTrackGroup.style.transform = `translate(${moveX}px, ${moveY}px)`;
+      }
+
+      window.addEventListener('mousemove', (e) => handlePetEyeTrack(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) handlePetEyeTrack(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      function getPetCenter() {
+        const rect = elPetWrapper.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      }
+
+      function wakeUpIfNeeded() {
+        if (petState.isSleeping) toggleSleep();
+      }
+
+      function handlePet() {
+        wakeUpIfNeeded();
+        petState.mood += 10;
+        petState.sync += 6;
+        updatePetUI();
+        setPetExpression('love', 2200);
+        triggerPetAnim('anim-jump');
+        showPetDialog('pet');
+        const c = getPetCenter();
+        spawnPetParticles(c.x, c.y - 30, 'heart', 12);
+      }
+
+      function handleFeed() {
+        wakeUpIfNeeded();
+        petState.energy += 15;
+        petState.mood += 5;
+        updatePetUI();
+        setPetExpression('eat', 2000);
+        triggerPetAnim('anim-eat');
+        showPetDialog('feed');
+        const c = getPetCenter();
+        spawnPetParticles(c.x, c.y, 'data', 16);
+      }
+
+      function handleScan() {
+        wakeUpIfNeeded();
+        petState.sync += 4;
+        petState.energy -= 3;
+        updatePetUI();
+        setPetExpression('scan', 1700);
+        showPetDialog('scan');
+        elScanBeam.classList.remove('hidden', 'scan-beam-active');
+        void elScanBeam.offsetWidth;
+        elScanBeam.classList.add('scan-beam-active');
+        setTimeout(() => elScanBeam.classList.add('hidden'), 1650);
+      }
+
+      function toggleSleep() {
+        petState.isSleeping = !petState.isSleeping;
+        if (petState.isSleeping) {
+          elPetRoot.classList.add('pet-sleep-mode');
+          elZzzContainer.classList.remove('hidden');
+          elSysStatus.textContent = 'LOW POWER';
+          elSysStatus.className = 'text-cyberPurple font-bold';
+          elStatusDot.className = 'w-3 h-3 rounded-full bg-cyberPurple shadow-[0_0_10px_#9d4edd]';
+          if (elMiniDot) elMiniDot.className = 'w-2.5 h-2.5 rounded-full bg-cyberPurple shadow-[0_0_10px_#9d4edd]';
+          elSleepBtnZh.textContent = '喚醒系統';
+          elSleepBtnEn.textContent = 'WAKE';
+          setPetExpression('sleep');
+          showPetDialog('sleep');
+        } else {
+          elPetRoot.classList.remove('pet-sleep-mode');
+          elZzzContainer.classList.add('hidden');
+          elSysStatus.textContent = 'ONLINE';
+          elSysStatus.className = 'text-cyberCyan font-bold';
+          elStatusDot.className = 'w-3 h-3 rounded-full bg-cyberCyan shadow-[0_0_10px_#00f3ff] animate-pulse';
+          if (elMiniDot) elMiniDot.className = 'w-2.5 h-2.5 rounded-full bg-cyberCyan shadow-[0_0_10px_#00f3ff] animate-pulse';
+          elSleepBtnZh.textContent = '休眠模式';
+          elSleepBtnEn.textContent = 'SLEEP';
+          setPetExpression('happy', 1500);
+          showPetDialog('wake');
+        }
+      }
+
+      document.getElementById('btn-pet').addEventListener('click', handlePet);
+      elPetWrapper.addEventListener('click', handlePet);
+      document.getElementById('btn-feed').addEventListener('click', handleFeed);
+      document.getElementById('btn-scan').addEventListener('click', handleScan);
+      document.getElementById('btn-sleep').addEventListener('click', toggleSleep);
+
+      /* Mini Chibi Cat Easter Eggs */
+      const miniCatAct2 = document.getElementById('mini-cat-act2');
+      if (miniCatAct2) {
+        miniCatAct2.addEventListener('click', (e) => {
+          miniCatAct2.classList.remove('is-pinged');
+          void miniCatAct2.offsetWidth;
+          miniCatAct2.classList.add('is-pinged');
+          spawnPetParticles(e.clientX, e.clientY, 'heart', 5);
+          showToast('ARCHIVE NODE OK // 探頭貓已回應');
+          setTimeout(() => miniCatAct2.classList.remove('is-pinged'), 550);
+        });
+      }
+
+      const miniCatAct3 = document.getElementById('mini-cat-act3');
+      const miniScanBar = document.getElementById('mini-cat-scan-bar');
+      if (miniCatAct3) {
+        miniCatAct3.addEventListener('click', (e) => {
+          miniCatAct3.classList.remove('is-pinged');
+          void miniCatAct3.offsetWidth;
+          miniCatAct3.classList.add('is-pinged');
+          if (miniScanBar) {
+            miniScanBar.classList.remove('active');
+            void miniScanBar.offsetWidth;
+            miniScanBar.classList.add('active');
+          }
+          spawnPetParticles(e.clientX, e.clientY, 'data', 6);
+          const ratio = `${window.innerWidth}×${window.innerHeight}`;
+          showToast(`NO TELEMETRY // VIEWPORT ${ratio}`);
+          setTimeout(() => miniCatAct3.classList.remove('is-pinged'), 550);
+        });
+      }
+
+      setInterval(() => {
+        if (petState.isSleeping) {
+          petState.energy += 2;
+        } else {
+          petState.energy -= 0.4;
+          if (Math.random() < 0.15) petState.mood -= 0.5;
+        }
+        updatePetUI();
+      }, 3000);
+
+      setInterval(() => {
+        if (!petState.isSleeping && petState.currentExpression === 'normal') {
+          showPetDialog('idle');
+        }
+      }, 12000);
+
+      /* ---------------------------------------------------------
+       * 5. FOREGROUND TRANSPARENT 3D NEON-01 CORNER ROAMING PET
+       * --------------------------------------------------------- */
+      const petCanvas = document.getElementById('pet-3d-canvas');
+      const petScene = new THREE.Scene();
+      const petCamera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 50);
+      petCamera.position.set(0, 2.2, 10);
+      petCamera.lookAt(0, 0.8, 0);
+
+      const petRenderer = new THREE.WebGLRenderer({ canvas: petCanvas, antialias: true, alpha: true });
+      petRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      petRenderer.setSize(window.innerWidth, window.innerHeight);
+      petRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      petRenderer.toneMappingExposure = 1.25;
+
+      petScene.add(new THREE.AmbientLight(0x8877cc, 1.1));
+      const pKey = new THREE.DirectionalLight(0xffffff, 1.2);
+      pKey.position.set(4, 7, 5);
+      petScene.add(pKey);
+      const pCyan = new THREE.PointLight(0x00f3ff, 3.0, 14);
+      pCyan.position.set(-3, 2.5, 3);
+      petScene.add(pCyan);
+      const pPink = new THREE.PointLight(0xff2a85, 2.8, 14);
+      pPink.position.set(3, 2.0, -2);
+      petScene.add(pPink);
+
+      const faceCanvas3D = document.createElement('canvas');
+      faceCanvas3D.width = 512;
+      faceCanvas3D.height = 256;
+      const fctx3D = faceCanvas3D.getContext('2d');
+      const faceTexture3D = new THREE.CanvasTexture(faceCanvas3D);
+
+      function drawLEDFace3D(lookX = 0, lookY = 0, blink = false) {
+        fctx3D.fillStyle = '#07030f';
+        fctx3D.fillRect(0, 0, 512, 256);
+        fctx3D.save();
+        fctx3D.translate(lookX * 16, lookY * 10);
+        fctx3D.shadowColor = '#00f3ff';
+        fctx3D.shadowBlur = 20;
+        fctx3D.fillStyle = '#00f3ff';
+        if (blink) {
+          fctx3D.fillRect(96, 122, 98, 12);
+          fctx3D.fillRect(318, 122, 98, 12);
+        } else {
+          fctx3D.fillRect(104, 82, 82, 90);
+          fctx3D.fillRect(326, 82, 82, 90);
+          fctx3D.fillStyle = '#ffffff';
+          fctx3D.beginPath();
+          fctx3D.arc(130, 108, 10, 0, Math.PI * 2);
+          fctx3D.arc(352, 108, 10, 0, Math.PI * 2);
+          fctx3D.fill();
+        }
+        fctx3D.strokeStyle = '#ff2a85';
+        fctx3D.lineWidth = 8;
+        fctx3D.beginPath();
+        fctx3D.arc(242, 175, 14, 0, Math.PI);
+        fctx3D.arc(270, 175, 14, 0, Math.PI);
+        fctx3D.stroke();
+        fctx3D.restore();
+        faceTexture3D.needsUpdate = true;
+      }
+      drawLEDFace3D();
+
+      const matObsidian = new THREE.MeshStandardMaterial({ color: 0x1a1526, metalness: 0.88, roughness: 0.24 });
+      const matGunmetal = new THREE.MeshStandardMaterial({ color: 0x332d45, metalness: 0.92, roughness: 0.32 });
+      const matDarkJoint = new THREE.MeshStandardMaterial({ color: 0x110e17, metalness: 0.7, roughness: 0.5 });
+      const matNeonCyan3D = new THREE.MeshStandardMaterial({ color: 0x00f3ff, emissive: 0x00f3ff, emissiveIntensity: 1.7 });
+      const matNeonPink3D = new THREE.MeshStandardMaterial({ color: 0xff2a85, emissive: 0xff2a85, emissiveIntensity: 1.7 });
+      const matVisor3D = new THREE.MeshBasicMaterial({ map: faceTexture3D });
+
+      const petRoot3D = new THREE.Group();
+      function updatePetScale() {
+        const isPortrait = window.innerWidth < 640 || window.innerWidth < window.innerHeight;
+        petRoot3D.scale.setScalar(isPortrait ? 0.42 : 0.58);
+      }
+      updatePetScale();
+      petScene.add(petRoot3D);
+
+      const torso3D = new THREE.Group();
+      torso3D.position.y = 0.96;
+      petRoot3D.add(torso3D);
+
+      const coreChassis3D = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 1.32, 12), matDarkJoint);
+      coreChassis3D.rotation.x = Math.PI / 2;
+      torso3D.add(coreChassis3D);
+
+      const chestArmor3D = new THREE.Mesh(new THREE.SphereGeometry(0.50, 16, 14), matObsidian);
+      chestArmor3D.scale.set(0.95, 0.92, 1.05);
+      chestArmor3D.position.set(0, 0.04, 0.38);
+      torso3D.add(chestArmor3D);
+
+      const pelvisArmor3D = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 14), matObsidian);
+      pelvisArmor3D.position.set(0, 0.02, -0.45);
+      torso3D.add(pelvisArmor3D);
+
+      const halo3D = new THREE.Group();
+      halo3D.position.set(0, 0.72, -0.45);
+      halo3D.rotation.x = 0.35;
+      halo3D.add(new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.018, 8, 48), matNeonCyan3D));
+      torso3D.add(halo3D);
+
+      const head3D = new THREE.Group();
+      head3D.position.set(0, 0.56, 0.78);
+      torso3D.add(head3D);
+
+      const cranium3D = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16), matObsidian);
+      cranium3D.scale.set(1.18, 0.94, 0.96);
+      head3D.add(cranium3D);
+
+      const visorFrame3D = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.42, 0.12), matGunmetal);
+      visorFrame3D.position.set(0, 0.02, 0.37);
+      head3D.add(visorFrame3D);
+
+      const visorScreen3D = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.34), matVisor3D);
+      visorScreen3D.position.set(0, 0.02, 0.435);
+      head3D.add(visorScreen3D);
+
+      [-1, 1].forEach((side) => {
+        const earPivot = new THREE.Group();
+        earPivot.position.set(side * 0.32, 0.36, 0.02);
+        earPivot.rotation.z = -side * 0.22;
+        const earMesh = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 4), matObsidian);
+        earMesh.position.y = 0.2;
+        earPivot.add(earMesh);
+        head3D.add(earPivot);
+      });
+
+      const legs3D = [];
+      function createLeg3D(x, z, isFront) {
+        const hipPivot = new THREE.Group();
+        hipPivot.position.set(x, -0.1, z);
+        const upperLeg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.44, 0.2), matObsidian);
+        upperLeg.position.y = -0.22;
+        hipPivot.add(upperLeg);
+        const kneePivot = new THREE.Group();
+        kneePivot.position.y = -0.44;
+        const lowerLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.065, 0.42, 10), matGunmetal);
+        lowerLeg.position.y = -0.21;
+        kneePivot.add(lowerLeg);
+        const paw = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.28), matNeonCyan3D);
+        paw.position.set(0, -0.42, 0.06);
+        kneePivot.add(paw);
+        hipPivot.add(kneePivot);
+        torso3D.add(hipPivot);
+        return { hipPivot, kneePivot, isFront };
+      }
+      legs3D.push(createLeg3D(-0.42, 0.44, true));
+      legs3D.push(createLeg3D(0.42, 0.44, true));
+      legs3D.push(createLeg3D(-0.40, -0.46, false));
+      legs3D.push(createLeg3D(0.40, -0.46, false));
+
+      const tailSegments3D = [];
+      let tailParent3D = new THREE.Group();
+      tailParent3D.position.set(0, 0.14, -0.82);
+      tailParent3D.rotation.x = 0.7;
+      torso3D.add(tailParent3D);
+      for (let i = 0; i < 6; i++) {
+        const seg = new THREE.Group();
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.22, 8), i % 2 === 0 ? matObsidian : matNeonPink3D);
+        mesh.rotation.x = Math.PI / 2;
+        mesh.position.z = -0.11;
+        seg.add(mesh);
+        seg.position.z = i === 0 ? 0 : -0.21;
+        tailParent3D.add(seg);
+        tailSegments3D.push(seg);
+        tailParent3D = seg;
+      }
+
+      function getCornerWaypoints() {
+        const isPortrait = window.innerWidth < 640 || window.innerWidth < window.innerHeight;
+        if (isPortrait) {
+          return [
+            new THREE.Vector3(0.48, -1.35, 1.6),
+            new THREE.Vector3(0.12, -1.35, 1.8),
+            new THREE.Vector3(0.62, -1.35, 1.1),
+            new THREE.Vector3(0.28, -1.35, 0.9)
+          ];
+        }
+        return [
+          new THREE.Vector3(3.6, -1.65, 1.4),
+          new THREE.Vector3(2.3, -1.65, 1.9),
+          new THREE.Vector3(4.3, -1.65, 0.5),
+          new THREE.Vector3(3.1, -1.65, 0.2)
+        ];
+      }
+      let cornerWaypoints = getCornerWaypoints();
+      let currentTarget3D = cornerWaypoints[0].clone();
+      petRoot3D.position.copy(currentTarget3D);
+
+      let roamState3D = 'idle';
+      let roamTimer3D = 4.0;
+      let blinkTimer3D = 0;
+      let isBlinking3D = false;
+      let lookYaw3D = 0;
+
+      function pickNextCornerWaypoint3D() {
+        const candidates = cornerWaypoints.filter((pt) => pt.distanceTo(petRoot3D.position) > 0.6);
+        const pool = candidates.length ? candidates : cornerWaypoints;
+        currentTarget3D = pool[Math.floor(Math.random() * pool.length)].clone();
+        roamState3D = 'walking';
+      }
+
+      const petClock = new THREE.Clock();
+      function animatePet3D() {
+        requestAnimationFrame(animatePet3D);
+        const dt = Math.min(petClock.getDelta(), 0.05);
+        const t = petClock.getElapsedTime();
+
+        roamTimer3D -= dt;
+        let walkCycle = 0;
+        if (roamState3D === 'walking') {
+          const delta = new THREE.Vector3().subVectors(currentTarget3D, petRoot3D.position);
+          delta.y = 0;
+          const dist = delta.length();
+          if (dist > 0.08) {
+            const desiredYaw = Math.atan2(delta.x, delta.z);
+            let diff = desiredYaw - petRoot3D.rotation.y;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            petRoot3D.rotation.y += diff * Math.min(1, dt * 6);
+            const step = Math.min(dist, dt * 1.15);
+            petRoot3D.position.x += Math.sin(petRoot3D.rotation.y) * step;
+            petRoot3D.position.z += Math.cos(petRoot3D.rotation.y) * step;
+            walkCycle = t * 9.5;
+          } else {
+            roamState3D = 'idle';
+            roamTimer3D = 4.0 + Math.random() * 5.0;
+            lookYaw3D = (Math.random() - 0.5) * 0.55;
+          }
+        } else if (roamTimer3D <= 0) {
+          pickNextCornerWaypoint3D();
+        }
+
+        blinkTimer3D += dt;
+        if (!isBlinking3D && blinkTimer3D > 3.5) { isBlinking3D = true; blinkTimer3D = 0; }
+        else if (isBlinking3D && blinkTimer3D > 0.14) { isBlinking3D = false; blinkTimer3D = 0; }
+        drawLEDFace3D(Math.sin(t * 0.7) * 0.35, 0, isBlinking3D);
+
+        torso3D.position.y = 0.96 + (roamState3D === 'walking' ? Math.abs(Math.sin(walkCycle)) * 0.06 : Math.sin(t * 2.4) * 0.03);
+        halo3D.rotation.z += dt * 0.9;
+        head3D.rotation.y += ((roamState3D === 'walking' ? 0 : lookYaw3D) - head3D.rotation.y) * 0.08;
+
+        legs3D.forEach((leg, idx) => {
+          if (roamState3D === 'walking') {
+            const phase = (leg.isFront ? 0 : Math.PI) + (idx % 2 === 0 ? 0 : Math.PI * 0.5);
+            leg.hipPivot.rotation.x = Math.sin(walkCycle + phase) * 0.45;
+            leg.kneePivot.rotation.x = Math.max(0, -Math.cos(walkCycle + phase)) * 0.5;
+          } else {
+            leg.hipPivot.rotation.x *= 0.9;
+            leg.kneePivot.rotation.x *= 0.9;
+          }
+        });
+
+        tailSegments3D.forEach((seg, i) => {
+          seg.rotation.y = Math.sin(t * (roamState3D === 'walking' ? 5.5 : 2.6) - i * 0.55) * 0.18;
+        });
+
+        petRenderer.render(petScene, petCamera);
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        resizePetCanvas();
+
+        petCamera.aspect = window.innerWidth / window.innerHeight;
+        petCamera.updateProjectionMatrix();
+        petRenderer.setSize(window.innerWidth, window.innerHeight);
+        updatePetScale();
+        cornerWaypoints = getCornerWaypoints();
+        currentTarget3D = cornerWaypoints[0].clone();
+        petRoot3D.position.copy(currentTarget3D);
+      });
+
+      window.onload = function () {
+        animateThree();
+        animatePet3D();
+        setPetExpression('normal');
+        updatePetUI();
+        animatePetParticles();
+      };
+    })();
+  </script>
+</body>
+</html>
