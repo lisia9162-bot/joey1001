@@ -1656,8 +1656,21 @@
       const petCanvas = document.getElementById('pet-3d-canvas');
       const petScene = new THREE.Scene();
       const petCamera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 50);
-      petCamera.position.set(0, 2.2, 10);
-      petCamera.lookAt(0, 0.8, 0);
+      function updatePetCamera() {
+        const isPortrait = window.innerWidth < 640 || window.innerWidth < window.innerHeight;
+        if (isPortrait) {
+          petCamera.fov = 52;
+          petCamera.position.set(0.25, 1.4, 12.2);
+          petCamera.lookAt(0.25, -0.4, 0);
+        } else {
+          petCamera.fov = 36;
+          petCamera.position.set(0, 2.2, 10);
+          petCamera.lookAt(0, 0.8, 0);
+        }
+        petCamera.aspect = window.innerWidth / window.innerHeight;
+        petCamera.updateProjectionMatrix();
+      }
+      updatePetCamera();
 
       const petRenderer = new THREE.WebGLRenderer({ canvas: petCanvas, antialias: true, alpha: true });
       petRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1723,7 +1736,7 @@
       const petRoot3D = new THREE.Group();
       function updatePetScale() {
         const isPortrait = window.innerWidth < 640 || window.innerWidth < window.innerHeight;
-        petRoot3D.scale.setScalar(isPortrait ? 0.42 : 0.58);
+        petRoot3D.scale.setScalar(isPortrait ? 0.34 : 0.58);
       }
       updatePetScale();
       petScene.add(petRoot3D);
@@ -1822,10 +1835,10 @@
         const isPortrait = window.innerWidth < 640 || window.innerWidth < window.innerHeight;
         if (isPortrait) {
           return [
-            new THREE.Vector3(0.48, -1.35, 1.6),
-            new THREE.Vector3(0.12, -1.35, 1.8),
-            new THREE.Vector3(0.62, -1.35, 1.1),
-            new THREE.Vector3(0.28, -1.35, 0.9)
+            new THREE.Vector3(0.35, -1.9, 1.2),
+            new THREE.Vector3(0.05, -1.9, 1.4),
+            new THREE.Vector3(0.55, -1.9, 0.7),
+            new THREE.Vector3(0.20, -1.9, 0.5)
           ];
         }
         return [
@@ -1917,13 +1930,11 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         resizePetCanvas();
 
-        petCamera.aspect = window.innerWidth / window.innerHeight;
-        petCamera.updateProjectionMatrix();
+        updatePetCamera();
         petRenderer.setSize(window.innerWidth, window.innerHeight);
         updatePetScale();
         cornerWaypoints = getCornerWaypoints();
         currentTarget3D = cornerWaypoints[0].clone();
-        petRoot3D.position.copy(currentTarget3D);
       });
 
       window.onload = function () {
